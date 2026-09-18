@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Downloaded / derived data is reproducible from code
+data/**/*.csv
+data/**/*.parquet

@@ -1,0 +1,8 @@
+numpy>=2.0
+pandas>=2.2
+scipy>=1.13
+matplotlib>=3.8
+yfinance>=0.2.50
+qiskit>=2.0
+qiskit-aer>=0.17
+pytest>=8
