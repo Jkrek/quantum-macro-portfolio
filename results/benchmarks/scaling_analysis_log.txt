@@ -1,0 +1,46 @@
+
+==============================================================================
+Scaling sweep: 5..12 assets, K=3, QAOA depth p=2
+==============================================================================
+  n=5   feasible=10    optimum=SPY+QQQ+GLD              QAOA P(opt)=0.291 (random=0.100)  0.3s
+  n=6   feasible=20    optimum=SPY+QQQ+GLD              QAOA P(opt)=0.255 (random=0.050)  0.5s
+  n=7   feasible=35    optimum=SPY+QQQ+GLD              QAOA P(opt)=0.252 (random=0.029)  0.6s
+  n=8   feasible=56    optimum=SPY+QQQ+GLD              QAOA P(opt)=0.155 (random=0.018)  1.3s
+  n=9   feasible=84    optimum=SPY+QQQ+GLD              QAOA P(opt)=0.071 (random=0.012)  1.4s
+  n=10  feasible=120   optimum=SPY+QQQ+GLD              QAOA P(opt)=0.033 (random=0.008)  2.1s
+  n=11  feasible=165   optimum=SPY+QQQ+GLD              QAOA P(opt)=0.031 (random=0.006)  3.2s
+  n=12  feasible=220   optimum=SPY+QQQ+GLD              QAOA P(opt)=0.036 (random=0.005)  4.4s
+
+==============================================================================
+Mean over seeds
+==============================================================================
+             solver  n_assets  runtime_s  p_optimal  p_feasible  best_ratio  found_optimum
+        brute_force         5     0.0000     1.0000      1.0000      1.0000         1.0000
+        brute_force         6     0.0000     1.0000      1.0000      1.0000         1.0000
+        brute_force         7     0.0000     1.0000      1.0000      1.0000         1.0000
+        brute_force         8     0.0000     1.0000      1.0000      1.0000         1.0000
+        brute_force         9     0.0001     1.0000      1.0000      1.0000         1.0000
+        brute_force        10     0.0002     1.0000      1.0000      1.0000         1.0000
+        brute_force        11     0.0004     1.0000      1.0000      1.0000         1.0000
+        brute_force        12     0.0010     1.0000      1.0000      1.0000         1.0000
+         qaoa_xy_p2         5     0.2883     0.2906      1.0000      1.0000         1.0000
+         qaoa_xy_p2         6     0.5386     0.2548      1.0000      1.0000         1.0000
+         qaoa_xy_p2         7     0.6049     0.2524      1.0000      1.0000         1.0000
+         qaoa_xy_p2         8     1.2747     0.1545      1.0000      1.0000         1.0000
+         qaoa_xy_p2         9     1.4178     0.0711      1.0000      1.0000         1.0000
+         qaoa_xy_p2        10     2.0938     0.0333      1.0000      1.0000         1.0000
+         qaoa_xy_p2        11     3.2353     0.0306      1.0000      1.0000         1.0000
+         qaoa_xy_p2        12     4.4355     0.0359      1.0000      1.0000         1.0000
+simulated_annealing         5     0.0549     0.1927      1.0000      1.0000         1.0000
+simulated_annealing         6     0.0662     0.1719      1.0000      1.0000         1.0000
+simulated_annealing         7     0.0778     0.1458      1.0000      1.0000         1.0000
+simulated_annealing         8     0.0897     0.0573      1.0000      1.0000         1.0000
+simulated_annealing         9     0.1029     0.0469      1.0000      1.0000         1.0000
+simulated_annealing        10     0.1141     0.0260      1.0000      1.0000         1.0000
+simulated_annealing        11     0.1268     0.0156      1.0000      1.0000         1.0000
+simulated_annealing        12     0.1388     0.0156      1.0000      0.9561         0.6667
+
+Saved results/benchmarks/scaling_analysis_raw.csv
+
+Saved results/benchmarks/scaling_analysis_summary.csv
+Saved figure results/figures/scaling_analysis.png

@@ -23,7 +23,19 @@ FULL_UNIVERSE = {
     "GLD": "Gold",
     "VNQ": "Real estate",
     "DBC": "Commodities",
+    "EFA": "Developed international equities",
+    "EEM": "Emerging market equities",
+    "HYG": "High-yield credit",
+    "LQD": "Investment-grade credit",
+    "XLE": "Energy sector",
+    "XLF": "Financials sector",
+    "XLU": "Utilities sector",
+    "XLV": "Health care sector",
 }
+
+# Order used when growing the universe in scaling experiments (5 -> 16 qubits).
+SCALING_ORDER = ["SPY", "QQQ", "TLT", "GLD", "IWM", "IEF", "VNQ", "DBC",
+                 "EFA", "EEM", "HYG", "LQD", "XLE", "XLF", "XLU", "XLV"]
 
 # First quantum experiment: choose K of these five.
 FIRST_UNIVERSE = ["SPY", "QQQ", "TLT", "GLD", "IWM"]

@@ -1,0 +1,64 @@
+
+==============================================================================
+Depth sweep: 5 assets (SPY, QQQ, TLT, GLD, IWM), K=2, lambda=2
+Exact optimum: QQQ+GLD at energy -0.1059
+==============================================================================
+  penalty + expectation    p=1  P(opt)=0.051
+  penalty + expectation    p=2  P(opt)=0.070
+  penalty + expectation    p=3  P(opt)=0.081
+  penalty + expectation    p=4  P(opt)=0.083
+  penalty + expectation    p=5  P(opt)=0.126
+  penalty + expectation    p=6  P(opt)=0.104
+  penalty + CVaR           p=1  P(opt)=0.072
+  penalty + CVaR           p=2  P(opt)=0.116
+  penalty + CVaR           p=3  P(opt)=0.145
+  penalty + CVaR           p=4  P(opt)=0.116
+  penalty + CVaR           p=5  P(opt)=0.218
+  penalty + CVaR           p=6  P(opt)=0.229
+  XY ring + CVaR           p=1  P(opt)=0.295
+  XY ring + CVaR           p=2  P(opt)=0.341
+  XY ring + CVaR           p=3  P(opt)=0.290
+  XY ring + CVaR           p=4  P(opt)=0.278
+  XY ring + CVaR           p=5  P(opt)=0.296
+  XY ring + CVaR           p=6  P(opt)=0.331
+  XY complete + CVaR       p=1  P(opt)=0.409
+  XY complete + CVaR       p=2  P(opt)=0.334
+  XY complete + CVaR       p=3  P(opt)=0.335
+  XY complete + CVaR       p=4  P(opt)=0.316
+  XY complete + CVaR       p=5  P(opt)=0.337
+  XY complete + CVaR       p=6  P(opt)=0.316
+
+==============================================================================
+Mean over seeds (std in *_std columns)
+==============================================================================
+                         p_optimal  p_optimal_std  p_feasible  approx_ratio_given_feasible  found_optimum  two_qubit_gates
+config                p                                                                                                   
+XY complete + CVaR    1      0.409          0.096       1.000                        0.703          1.000           60.000
+                      2      0.334          0.029       1.000                        0.673          1.000          120.000
+                      3      0.335          0.067       1.000                        0.741          1.000          180.000
+                      4      0.316          0.050       1.000                        0.688          1.000          240.000
+                      5      0.337          0.123       1.000                        0.698          1.000          300.000
+                      6      0.316          0.050       1.000                        0.685          1.000          360.000
+XY ring + CVaR        1      0.295          0.038       1.000                        0.662          1.000           40.000
+                      2      0.341          0.091       1.000                        0.643          1.000           80.000
+                      3      0.290          0.039       1.000                        0.719          1.000          120.000
+                      4      0.278          0.020       1.000                        0.695          1.000          160.000
+                      5      0.296          0.051       1.000                        0.682          1.000          200.000
+                      6      0.331          0.092       1.000                        0.688          1.000          240.000
+penalty + CVaR        1      0.072          0.006       0.647                        0.614          1.000           20.000
+                      2      0.116          0.014       0.546                        0.767          1.000           40.000
+                      3      0.145          0.038       0.694                        0.706          1.000           60.000
+                      4      0.116          0.026       0.606                        0.759          1.000           80.000
+                      5      0.218          0.059       0.533                        0.819          1.000          100.000
+                      6      0.229          0.050       0.563                        0.753          1.000          120.000
+penalty + expectation 1      0.051          0.015       0.499                        0.604          1.000           20.000
+                      2      0.070          0.024       0.738                        0.579          1.000           40.000
+                      3      0.081          0.028       0.814                        0.578          1.000           60.000
+                      4      0.083          0.023       0.867                        0.589          1.000           80.000
+                      5      0.126          0.040       0.858                        0.670          1.000          100.000
+                      6      0.104          0.030       0.893                        0.592          1.000          120.000
+
+Saved results/benchmarks/qaoa_depth_raw.csv
+
+Saved results/benchmarks/qaoa_depth_summary.csv
+Saved figure results/figures/qaoa_depth.png

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quantum-macro-portfolio"
-version = "0.3.0"
+version = "0.5.0"
 description = "Hybrid quantum-classical, macro-aware portfolio optimization research platform"
 requires-python = ">=3.10"
 dependencies = [
@@ -25,3 +25,5 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Import qmp from src even if the editable install is unavailable.
+pythonpath = ["src"]

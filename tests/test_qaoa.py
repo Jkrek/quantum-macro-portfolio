@@ -64,3 +64,30 @@ def test_shot_mode_runs(qubo):
     result = run_qaoa(qubo, p=1, shots=512, n_restarts=1, maxiter=40, seed=0)
     assert result.probabilities.sum() == pytest.approx(1.0)
     assert result.mode == "shots"
+
+
+def test_feasible_only_metrics_condition_on_valid_portfolios(qubo):
+    """Scoring an XY run against the full range would flatter it for free."""
+    land = enumerate_landscape(qubo)
+    probs = np.zeros(2**qubo.n)
+    feasible = np.flatnonzero(land.feasible)
+    worst_feasible = feasible[np.argmax(land.energies[feasible])]
+    best = int(np.argmin(land.energies))
+    probs[worst_feasible] = probs[best] = 0.5
+
+    full = distribution_quality(probs, land)
+    conditioned = distribution_quality(probs, land, feasible_only=True)
+    assert full["p_feasible"] == pytest.approx(1.0)
+    assert conditioned["expected_energy"] == pytest.approx(full["expected_energy"])
+    # Same energy, harsher yardstick: the feasible-only range is narrower.
+    assert conditioned["expected_approx_ratio"] < full["expected_approx_ratio"]
+    assert conditioned["expected_approx_ratio"] == pytest.approx(0.5)
+
+
+def test_feasible_only_handles_all_infeasible_distribution(qubo):
+    land = enumerate_landscape(qubo)
+    probs = np.where(land.feasible, 0.0, 1.0)
+    probs /= probs.sum()
+    quality = distribution_quality(probs, land, feasible_only=True)
+    assert quality["p_feasible"] == 0.0
+    assert quality["expected_approx_ratio"] == 0.0

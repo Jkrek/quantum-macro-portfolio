@@ -28,10 +28,24 @@ class QUBO:
     labels: list[str]
     k: int | None = None     # required number of selected assets, if constrained
     penalty: float = 0.0
+    Q_objective: np.ndarray | None = None   # Q without the penalty terms
 
     @property
     def n(self) -> int:
         return self.Q.shape[0]
+
+    def objective_qubo(self) -> "QUBO":
+        """The same problem with the cardinality penalty stripped out.
+
+        On feasible assignments the penalty contributes exactly zero, so this
+        has identical energies there. It is the right cost Hamiltonian for a
+        constraint-preserving (XY) mixer, which never leaves the feasible
+        subspace: keeping the penalty would only add a large constant to the
+        coefficients and shrink the useful range of gamma.
+        """
+        Q = self.Q if self.Q_objective is None else self.Q_objective
+        return QUBO(Q=Q, offset=0.0, labels=self.labels, k=self.k, penalty=0.0,
+                    Q_objective=Q)
 
     def evaluate(self, x):
         """Energy of one bitstring (1-D) or a batch of bitstrings (2-D rows)."""
@@ -90,4 +104,11 @@ def build_portfolio_qubo(mu, sigma, k: int, risk_aversion: float = 1.0,
 
     # P (sum x - K)^2 = P [ x^T 11^T x - 2K sum x + K^2 ]   (using x_i^2 = x_i)
     Q = Q_objective + penalty * (np.ones((n, n)) - 2 * k * np.eye(n))
-    return QUBO(Q=Q, offset=penalty * k**2, labels=labels, k=k, penalty=penalty)
+    return QUBO(Q=Q, offset=penalty * k**2, labels=labels, k=k, penalty=penalty,
+                Q_objective=Q_objective)
+
+
+def feasible_bitstrings(n: int, k: int) -> np.ndarray:
+    """Indices (little-endian) of the C(n, k) assignments with exactly k ones."""
+    X = all_bitstrings(n)
+    return np.flatnonzero(X.sum(axis=1) == k)

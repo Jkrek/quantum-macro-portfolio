@@ -1,0 +1,102 @@
+
+==============================================================================
+Noise sweep: 5 assets, K=2, 8192 shots per point
+Angles trained noiselessly, then executed under each noise model.
+==============================================================================
+  penalty + expectation, p=2   err=0.0000  P(opt)=0.047  P(valid)=0.630
+  penalty + expectation, p=2   err=0.0005  P(opt)=0.047  P(valid)=0.626
+  penalty + expectation, p=2   err=0.0010  P(opt)=0.047  P(valid)=0.621
+  penalty + expectation, p=2   err=0.0020  P(opt)=0.046  P(valid)=0.611
+  penalty + expectation, p=2   err=0.0050  P(opt)=0.045  P(valid)=0.586
+  penalty + expectation, p=2   err=0.0100  P(opt)=0.042  P(valid)=0.548
+  penalty + expectation, p=2   err=0.0200  P(opt)=0.039  P(valid)=0.482
+  penalty + expectation, p=2   err=0.0500  P(opt)=0.036  P(valid)=0.387
+  XY ring + CVaR, p=1          err=0.0000  P(opt)=0.340  P(valid)=1.000
+  XY ring + CVaR, p=1          err=0.0005  P(opt)=0.330  P(valid)=0.981
+  XY ring + CVaR, p=1          err=0.0010  P(opt)=0.322  P(valid)=0.963
+  XY ring + CVaR, p=1          err=0.0020  P(opt)=0.306  P(valid)=0.928
+  XY ring + CVaR, p=1          err=0.0050  P(opt)=0.261  P(valid)=0.837
+  XY ring + CVaR, p=1          err=0.0100  P(opt)=0.203  P(valid)=0.714
+  XY ring + CVaR, p=1          err=0.0200  P(opt)=0.128  P(valid)=0.543
+  XY ring + CVaR, p=1          err=0.0500  P(opt)=0.050  P(valid)=0.368
+  XY ring + CVaR, p=2          err=0.0000  P(opt)=0.255  P(valid)=1.000
+  XY ring + CVaR, p=2          err=0.0005  P(opt)=0.244  P(valid)=0.969
+  XY ring + CVaR, p=2          err=0.0010  P(opt)=0.235  P(valid)=0.939
+  XY ring + CVaR, p=2          err=0.0020  P(opt)=0.215  P(valid)=0.886
+  XY ring + CVaR, p=2          err=0.0050  P(opt)=0.169  P(valid)=0.753
+  XY ring + CVaR, p=2          err=0.0100  P(opt)=0.115  P(valid)=0.593
+  XY ring + CVaR, p=2          err=0.0200  P(opt)=0.063  P(valid)=0.430
+  XY ring + CVaR, p=2          err=0.0500  P(opt)=0.036  P(valid)=0.329
+  XY ring + CVaR, p=4          err=0.0000  P(opt)=0.258  P(valid)=1.000
+  XY ring + CVaR, p=4          err=0.0005  P(opt)=0.241  P(valid)=0.946
+  XY ring + CVaR, p=4          err=0.0010  P(opt)=0.225  P(valid)=0.897
+  XY ring + CVaR, p=4          err=0.0020  P(opt)=0.197  P(valid)=0.808
+  XY ring + CVaR, p=4          err=0.0050  P(opt)=0.133  P(valid)=0.617
+  XY ring + CVaR, p=4          err=0.0100  P(opt)=0.079  P(valid)=0.455
+  XY ring + CVaR, p=4          err=0.0200  P(opt)=0.043  P(valid)=0.350
+  XY ring + CVaR, p=4          err=0.0500  P(opt)=0.033  P(valid)=0.315
+
+==============================================================================
+Mean over seeds
+==============================================================================
+                    config  two_qubit_error  p_optimal  p_feasible  approx_ratio_given_feasible  two_qubit_gates
+       XY ring + CVaR, p=1           0.0000     0.3396      1.0000                       0.6990          40.0000
+       XY ring + CVaR, p=1           0.0005     0.3305      0.9808                       0.6983          40.0000
+       XY ring + CVaR, p=1           0.0010     0.3224      0.9626                       0.6968          40.0000
+       XY ring + CVaR, p=1           0.0020     0.3063      0.9276                       0.6951          40.0000
+       XY ring + CVaR, p=1           0.0050     0.2610      0.8365                       0.6898          40.0000
+       XY ring + CVaR, p=1           0.0100     0.2031      0.7136                       0.6781          40.0000
+       XY ring + CVaR, p=1           0.0200     0.1283      0.5426                       0.6565          40.0000
+       XY ring + CVaR, p=1           0.0500     0.0502      0.3682                       0.6091          40.0000
+       XY ring + CVaR, p=2           0.0000     0.2553      1.0000                       0.6965          80.0000
+       XY ring + CVaR, p=2           0.0005     0.2444      0.9686                       0.6941          80.0000
+       XY ring + CVaR, p=2           0.0010     0.2351      0.9391                       0.6927          80.0000
+       XY ring + CVaR, p=2           0.0020     0.2155      0.8855                       0.6880          80.0000
+       XY ring + CVaR, p=2           0.0050     0.1691      0.7535                       0.6750          80.0000
+       XY ring + CVaR, p=2           0.0100     0.1154      0.5934                       0.6522          80.0000
+       XY ring + CVaR, p=2           0.0200     0.0626      0.4300                       0.6209          80.0000
+       XY ring + CVaR, p=2           0.0500     0.0357      0.3291                       0.5960          80.0000
+       XY ring + CVaR, p=4           0.0000     0.2585      1.0000                       0.6559         160.0000
+       XY ring + CVaR, p=4           0.0005     0.2410      0.9456                       0.6543         160.0000
+       XY ring + CVaR, p=4           0.0010     0.2245      0.8975                       0.6516         160.0000
+       XY ring + CVaR, p=4           0.0020     0.1966      0.8079                       0.6483         160.0000
+       XY ring + CVaR, p=4           0.0050     0.1329      0.6171                       0.6380         160.0000
+       XY ring + CVaR, p=4           0.0100     0.0793      0.4545                       0.6205         160.0000
+       XY ring + CVaR, p=4           0.0200     0.0426      0.3498                       0.6006         160.0000
+       XY ring + CVaR, p=4           0.0500     0.0332      0.3154                       0.5939         160.0000
+penalty + expectation, p=2           0.0000     0.0472      0.6305                       0.5408          40.0000
+penalty + expectation, p=2           0.0005     0.0470      0.6259                       0.5411          40.0000
+penalty + expectation, p=2           0.0010     0.0466      0.6214                       0.5410          40.0000
+penalty + expectation, p=2           0.0020     0.0464      0.6114                       0.5427          40.0000
+penalty + expectation, p=2           0.0050     0.0447      0.5862                       0.5443          40.0000
+penalty + expectation, p=2           0.0100     0.0419      0.5475                       0.5472          40.0000
+penalty + expectation, p=2           0.0200     0.0389      0.4823                       0.5543          40.0000
+penalty + expectation, p=2           0.0500     0.0357      0.3871                       0.5699          40.0000
+
+Saved results/benchmarks/noise_analysis_raw.csv
+
+Saved results/benchmarks/noise_analysis_summary.csv
+
+==============================================================================
+Thermal relaxation (T2 = 0.8 x T1), gates 35 ns / 300 ns
+==============================================================================
+                    config    T1_us    T2_us  p_optimal  p_feasible  expected_approx_ratio
+penalty + expectation, p=2 200.0000 160.0000     0.0422      0.6135                 0.5399
+penalty + expectation, p=2 100.0000  80.0000     0.0420      0.5962                 0.5393
+penalty + expectation, p=2  50.0000  40.0000     0.0419      0.5670                 0.5398
+penalty + expectation, p=2  20.0000  16.0000     0.0460      0.4952                 0.5483
+       XY ring + CVaR, p=1 200.0000 160.0000     0.2980      0.9227                 0.6930
+       XY ring + CVaR, p=1 100.0000  80.0000     0.2579      0.8583                 0.6857
+       XY ring + CVaR, p=1  50.0000  40.0000     0.1982      0.7327                 0.6717
+       XY ring + CVaR, p=1  20.0000  16.0000     0.0978      0.5175                 0.6363
+       XY ring + CVaR, p=2 200.0000 160.0000     0.2024      0.8741                 0.6810
+       XY ring + CVaR, p=2 100.0000  80.0000     0.1646      0.7607                 0.6720
+       XY ring + CVaR, p=2  50.0000  40.0000     0.1140      0.6097                 0.6463
+       XY ring + CVaR, p=2  20.0000  16.0000     0.0466      0.4106                 0.5972
+       XY ring + CVaR, p=4 200.0000 160.0000     0.1818      0.7871                 0.6438
+       XY ring + CVaR, p=4 100.0000  80.0000     0.1300      0.6299                 0.6343
+       XY ring + CVaR, p=4  50.0000  40.0000     0.0775      0.4631                 0.6153
+       XY ring + CVaR, p=4  20.0000  16.0000     0.0363      0.3479                 0.5933
+
+Saved results/benchmarks/noise_thermal.csv
+Saved figure results/figures/noise_analysis.png
