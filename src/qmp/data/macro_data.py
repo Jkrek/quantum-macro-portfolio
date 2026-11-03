@@ -130,3 +130,22 @@ def as_of(macro_available: pd.DataFrame, dates) -> pd.DataFrame:
     """
     dates = pd.DatetimeIndex(dates)
     return macro_available.sort_index().ffill().reindex(dates, method="ffill")
+
+
+def load_nber_recessions(start: str = "1960-01-01", end: str = DEFAULT_END,
+                         cache_dir: Path = MACRO_DATA_DIR, refresh: bool = False) -> pd.Series:
+    """NBER recession indicator (1 = recession month), indexed by month end.
+
+    For *evaluating* regime models only. NBER announces turning points many
+    months after the fact, so this is never a feature.
+    """
+    cache = Path(cache_dir) / "USREC.csv"
+    if cache.exists() and not refresh:
+        series = pd.read_csv(cache, index_col=0, parse_dates=True).squeeze("columns")
+    else:
+        series = _fetch_series("USREC")
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        series.to_csv(cache)
+    series = series.loc[str(start):str(end)]
+    series.index = series.index + pd.offsets.MonthEnd(0)
+    return series.rename("recession")

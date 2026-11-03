@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quantum-macro-portfolio"
-version = "0.5.0"
+version = "0.6.0"
 description = "Hybrid quantum-classical, macro-aware portfolio optimization research platform"
 requires-python = ">=3.10"
 dependencies = [
@@ -15,6 +15,8 @@ dependencies = [
     "yfinance>=0.2.50",
     "qiskit>=2.0",
     "qiskit-aer>=0.17",
+    "hmmlearn>=0.3",
+    "scikit-learn>=1.4",
 ]
 
 [project.optional-dependencies]
@@ -27,3 +29,7 @@ where = ["src"]
 testpaths = ["tests"]
 # Import qmp from src even if the editable install is unavailable.
 pythonpath = ["src"]
+filterwarnings = [
+    # hmmlearn 0.3.3 sets ndarray.shape, deprecated in NumPy 2.5; harmless, upstream issue.
+    "ignore:Setting the shape on a NumPy array:DeprecationWarning",
+]

@@ -17,50 +17,73 @@ import pandas as pd
 from qmp.config import TRADING_DAYS
 
 
+def change_over(series: pd.Series, months: int, percent: bool = False) -> pd.Series:
+    """Change versus the value `months` calendar months earlier, on any index.
+
+    Row-count lags (diff(252)) only mean "one year" on a trading-day index.
+    Macro frames are indexed by an irregular union of release dates, so the
+    lag is taken by calendar offset instead: for each date t, look up the last
+    value known at t - months.
+    """
+    series = series.ffill()
+    lagged = series.dropna()
+    lagged.index = lagged.index + pd.DateOffset(months=months)
+    lagged = lagged[~lagged.index.duplicated(keep="last")]
+    past = lagged.reindex(series.index, method="ffill")
+    return (series / past - 1) * 100 if percent else series - past
+
+
 def macro_features(macro: pd.DataFrame) -> pd.DataFrame:
     """Derived macro variables: levels, slopes and rates of change.
 
     Levels alone are weak regime signals -- 5% unemployment falling and 5%
     rising are opposite economic states -- so each level is paired with its
-    change.
+    change. All changes use calendar offsets, so the result is correct on a
+    daily, monthly or irregular index.
     """
+    macro = macro.sort_index()
     features = pd.DataFrame(index=macro.index)
     have = set(macro.columns)
 
     if {"treasury_10y", "treasury_2y"} <= have:
-        features["yield_curve"] = macro["treasury_10y"] - macro["treasury_2y"]
+        features["yield_curve"] = macro["treasury_10y"].ffill() - macro["treasury_2y"].ffill()
     if "treasury_10y" in have:
-        features["treasury_10y"] = macro["treasury_10y"]
-        features["treasury_10y_change_3m"] = macro["treasury_10y"].ffill().diff(63)
+        features["treasury_10y"] = macro["treasury_10y"].ffill()
+        features["treasury_10y_change_3m"] = change_over(macro["treasury_10y"], 3)
     if "cpi" in have:
-        inflation = macro["cpi"].ffill()
-        features["inflation_yoy"] = inflation.pct_change(252) * 100
-        features["inflation_change_6m"] = features["inflation_yoy"].diff(126)
+        features["inflation_yoy"] = change_over(macro["cpi"], 12, percent=True)
+        features["inflation_change_6m"] = change_over(features["inflation_yoy"], 6)
     if "core_cpi" in have:
-        features["core_inflation_yoy"] = macro["core_cpi"].ffill().pct_change(252) * 100
+        features["core_inflation_yoy"] = change_over(macro["core_cpi"], 12, percent=True)
     if "fed_funds" in have:
         features["fed_funds"] = macro["fed_funds"].ffill()
-        features["fed_funds_change_12m"] = features["fed_funds"].diff(252)
+        features["fed_funds_change_12m"] = change_over(macro["fed_funds"], 12)
         if "inflation_yoy" in features:
             # Negative real policy rate = stimulative, positive = restrictive.
             features["real_fed_funds"] = features["fed_funds"] - features["inflation_yoy"]
     if "unemployment" in have:
         features["unemployment"] = macro["unemployment"].ffill()
-        features["unemployment_change_12m"] = features["unemployment"].diff(252)
+        features["unemployment_change_12m"] = change_over(macro["unemployment"], 12)
     if "industrial_production" in have:
-        features["industrial_production_yoy"] = macro["industrial_production"].ffill().pct_change(252) * 100
+        features["industrial_production_yoy"] = change_over(
+            macro["industrial_production"], 12, percent=True)
     if "gdp" in have:
-        features["gdp_growth_yoy"] = macro["gdp"].ffill().pct_change(252) * 100
+        features["gdp_growth_yoy"] = change_over(macro["gdp"], 12, percent=True)
     if "sentiment" in have:
         features["sentiment"] = macro["sentiment"].ffill()
-        features["sentiment_change_6m"] = features["sentiment"].diff(126)
+        features["sentiment_change_6m"] = change_over(macro["sentiment"], 6)
     if "credit_spread" in have:
         features["credit_spread"] = macro["credit_spread"].ffill()
-        features["credit_spread_change_3m"] = features["credit_spread"].diff(63)
+        features["credit_spread_change_3m"] = change_over(macro["credit_spread"], 3)
     if "vix" in have:
         features["vix"] = macro["vix"].ffill()
 
     return features
+
+
+def monthly_macro_features(macro_available: pd.DataFrame) -> pd.DataFrame:
+    """Macro features as known at each month end (input must be release-dated)."""
+    return macro_features(macro_available).resample("ME").last()
 
 
 def market_features(prices: pd.DataFrame, returns: pd.DataFrame | None = None) -> pd.DataFrame:

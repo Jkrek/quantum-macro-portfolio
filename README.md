@@ -1,149 +1,152 @@
 # Quantum Macro Portfolio Optimizer
 
-A hybrid quantum-classical research platform for macro-aware portfolio selection.
-Core question: **when does QAOA find good portfolios, where does it struggle, and
-how does it compare with classical solvers?**
+[![tests](https://github.com/Jkrek/quantum-macro-portfolio/actions/workflows/tests.yml/badge.svg)](https://github.com/Jkrek/quantum-macro-portfolio/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB?logo=python&logoColor=white)
+![Qiskit](https://img.shields.io/badge/Qiskit-2.x-6929C4?logo=qiskit&logoColor=white)
 
-## Setup
+**Reads the economy, detects the macro regime, and picks a portfolio — then asks
+whether a quantum algorithm (QAOA) does the picking better than classical
+optimization.**
 
-```bash
-python3.13 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/hero_dark.png">
+  <img alt="Constraint-aware QAOA finds the optimal portfolio 8x more often than textbook QAOA" src="results/figures/hero_light.png">
+</picture>
 
-.venv/bin/python experiments/classical_vs_quantum.py   # 5 ETFs, K=2, all solvers
-.venv/bin/python experiments/qaoa_depth.py             # depth x formulation sweep
-.venv/bin/python experiments/noise_analysis.py         # hardware noise sweep
-.venv/bin/python experiments/scaling_analysis.py       # 5 -> 12 assets
+## At a glance
+
+| | |
+|---|---|
+| **Goal** | Build a hybrid quantum-classical portfolio optimizer that adapts to the economic regime, and measure honestly where quantum optimization helps and where it doesn't. |
+| **Built** | Macro data pipeline (FRED) → regime detection (hidden Markov model) → regime-aware expected returns and risk → portfolio selection as a QUBO → solved by QAOA in Qiskit *and* by classical solvers, side by side. |
+| **Impact** | Redesigning the QAOA formulation raised the chance of finding the optimal portfolio from **5% to 41% (8×)**. The regime model, never shown recession dates, placed **all 36 NBER recession months** in its Inflationary or Stress regimes, and none in the calm ones. |
+| **Honest result** | Classical brute force still wins outright at every size a laptop can simulate (1 ms vs 4 s at 12 assets). The project measures *why*, instead of assuming a quantum advantage. |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["FRED macro data<br/>11 series since 1985"] --> B["Features, as known<br/>on each date"]
+    B --> C["Hidden Markov Model<br/>4 economic regimes"]
+    D["ETF prices<br/>Yahoo Finance"] --> E["Regime-aware<br/>return and risk"]
+    C --> E
+    E --> F["QUBO<br/>choose K of N assets"]
+    F --> G["QAOA<br/>Qiskit"]
+    F --> H["Classical<br/>exact · annealing"]
+    G --> I{"Compare"}
+    H --> I
+    I --> J["Portfolio +<br/>benchmarks"]
+    J -.-> K["Walk-forward<br/>backtest (next)"]
+    classDef next stroke-dasharray: 5 5
+    class K next
 ```
 
-Market data comes from Yahoo Finance and macro data from FRED's public CSV
-endpoint; neither needs an API key. Both are cached under `data/`.
+Choosing *which* assets to hold is a combinatorial problem. Written as a QUBO
+(quadratic unconstrained binary optimization), it maps one asset to one qubit
+and the best portfolio to the lowest-energy state of a quantum Hamiltonian —
+which is what QAOA searches for.
 
-## The core problem
+## Key results
 
-Choose exactly K assets (held in equal weight) to minimize
+**1. The formulation matters 8× more than circuit depth.** Textbook QAOA enforces
+"exactly K assets" with a penalty term; it learns to obey the rule but not to
+rank portfolios, and scores *below random guessing*. Building the rule into the
+circuit itself (an XY mixer starting from a Dicke state) plus a CVaR objective
+lifts success from 5% to 41%. Adding circuit depth never comes close.
 
-    f(x) = λ (x/K)ᵀ Σ (x/K) − μᵀ (x/K) + P (Σᵢ xᵢ − K)²,     xᵢ ∈ {0, 1}
+**2. The economy has detectable regimes, and they change the right answer.**
 
-with λ the risk aversion and P a penalty enforcing "exactly K assets". Energies
-read directly as *risk penalty − expected return* of the portfolio held. The
-default P is 1.1× a provable bound (`minimum_safe_penalty`) that guarantees the
-global optimum is feasible.
+<img alt="Macro regimes detected since 1990 against the S&P 500 and NBER recessions" src="results/figures/regime_timeline.png">
 
-Pipeline: `QUBO → Ising (x = (1−z)/2) → Pauli-Z Hamiltonian → QAOA circuit → samples → portfolio`.
+| Regime | Optimal 3 of 8 ETFs | Why it makes sense |
+|---|---|---|
+| Expansion (calm) | SPY · QQQ · GLD | equities lead |
+| Slowdown (late cycle) | SPY · QQQ · **TLT** | long Treasuries hedge a turn |
+| Inflationary | QQQ · GLD · **DBC** | gold and commodities hedge inflation |
+| Stress | SPY · QQQ · GLD | recovery rally (see caveats) |
 
-Three knobs are benchmarked against each other, because the naive formulation
-is badly behaved (see findings):
+QAOA matched the classical optimum in **5 of 5** regime problems.
 
-| Knob | Options |
-|---|---|
-| Mixer | `x` (penalty enforces K) · `xy_ring` / `xy_complete` (Dicke state + XY mixer: exactly K by construction, no penalty) |
-| Objective | `expectation` (mean sampled energy) · `cvar` (mean of the best α tail) |
-| Init | `random` restarts · `interp` (solve p−1, interpolate into p) |
+**3. Real hardware noise erodes the quantum guarantees.** The constraint-preserving
+circuit always returns a valid portfolio on a perfect simulator, but only 71% of
+the time at a 1% gate-error rate, and 37% at 5%. Deeper circuits degrade faster.
 
-## Layout
+**4. Classical wins today, and the project says so.** QAOA beats random guessing
+by 3–8× and beats simulated annealing per sample, but exact enumeration is
+thousands of times faster at every size that can be simulated.
+
+Full tables, methodology and caveats: **[docs/RESEARCH.md](docs/RESEARCH.md)**.
+
+## Engineering highlights
+
+- **No look-ahead bias, by construction.** Each macro series is shifted by its
+  real publication delay (August CPI is not known until mid-September). Regimes
+  use the HMM *forward filter* rather than the library's default smoothing,
+  which quietly uses future data. Tests assert both directly.
+- **Verified math.** 114 tests, including checks that the QUBO, Ising model,
+  Hamiltonian and gate-level circuit all produce *identical* energies, and that
+  the default penalty provably guarantees a valid optimum.
+- **Fair benchmarks.** Every quantum result is reported next to brute force,
+  simulated annealing and random guessing, over multiple seeds.
+- **Reproducible.** Every chart and table is regenerated by a script in
+  `experiments/`; CI runs the test suite on Python 3.12 and 3.13.
+- **Bugs caught in real data.** FRED silently truncates history without an
+  explicit date range, and one credit series is licensed down to 3 years; both
+  found and fixed (details in the research notes).
+
+## Tech stack
+
+**Quantum:** Qiskit, Qiskit Aer (statevector, shot-based, noisy simulation) ·
+**ML & statistics:** hmmlearn (HMM), scikit-learn, SciPy ·
+**Finance:** mean-variance optimization, regime-conditional moments, CVaR ·
+**Data:** pandas, NumPy, FRED, Yahoo Finance · **Engineering:** pytest, GitHub Actions, matplotlib
+
+## Quickstart
+
+```bash
+git clone https://github.com/Jkrek/quantum-macro-portfolio.git
+cd quantum-macro-portfolio
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest
+
+.venv/bin/python experiments/macro_regimes.py        # regimes + portfolio per regime
+.venv/bin/python experiments/qaoa_depth.py           # formulation x depth sweep
+.venv/bin/python experiments/noise_analysis.py       # hardware noise
+.venv/bin/python experiments/scaling_analysis.py     # 5 -> 12 assets
+.venv/bin/python experiments/readme_figures.py       # rebuild the chart above
+```
+
+No API keys needed. Data is downloaded once and cached in `data/`.
+
+## Repository layout
 
 ```
 src/qmp/
-  config.py                     universe (16 ETFs), dates, paths
-  data/market_data.py           price download + cache, returns
-  data/macro_data.py            FRED series with publication lags, as-of snapshots
-  features/features.py          macro + market features, no-look-ahead assembly
-  evaluation/metrics.py         CAGR, vol, Sharpe, Sortino, drawdown, Calmar, rolling stats
-  evaluation/solvers.py         approximation ratio, P(optimal), P(valid)
-  optimization/markowitz.py     μ, Σ, mean-variance, min-var, max-Sharpe, frontier
-  optimization/qubo.py          portfolio QUBO, safe penalty, enumeration helpers
-  optimization/classical_solver.py  exact landscape, simulated annealing
-  optimization/qaoa.py          hybrid loop: mixers, CVaR, INTERP, statevector/Aer/noise
-  quantum/hamiltonian.py        QUBO → Ising → SparsePauliOp
-  quantum/circuits.py           QAOA circuits, XY mixers, Dicke prep, gate/depth stats
-  quantum/noise.py              depolarizing and thermal-relaxation noise models
-experiments/                    classical_vs_quantum, qaoa_depth, noise_analysis, scaling_analysis
-tests/                          102 tests; conventions checked exactly
-results/                        figures, benchmark CSVs, run logs
+  data/           market prices, FRED macro series with publication lags
+  features/       macro + market features, calendar-correct and causal
+  models/         hidden Markov regime model, regime-conditional moments
+  optimization/   Markowitz, QUBO, classical solvers, QAOA driver
+  quantum/        Ising/Hamiltonian, QAOA circuits and mixers, noise models
+  evaluation/     performance and solution-quality metrics
+experiments/      one script per study; writes results/
+docs/RESEARCH.md  methodology, full results, caveats
+tests/            114 offline tests
 ```
-
-## Findings
-
-Universe SPY, QQQ, TLT, GLD, IWM (2010-01 → 2026-08), K=2, λ=2. Optimum is
-**QQQ+GLD** (SPY+QQQ for λ ≤ 1, SPY+TLT for λ ≥ 10). Every figure below is
-reproducible from `experiments/`.
-
-**1. The formulation matters far more than the depth.** P(a single shot is the
-optimal portfolio), averaged over 5 seeds:
-
-| Formulation | p=1 | p=3 | p=6 |
-|---|---|---|---|
-| penalty + expectation (textbook) | 0.051 | 0.081 | 0.104 |
-| penalty + CVaR | 0.072 | 0.145 | 0.229 |
-| XY ring + CVaR | 0.295 | 0.290 | 0.331 |
-| XY complete + CVaR | **0.409** | 0.335 | 0.316 |
-
-Random guessing among valid portfolios is 0.100. The textbook version is *worse
-than random* at p ≤ 4: minimizing mean energy against a penalty mostly teaches
-the circuit to output exactly K assets, not to rank the portfolios. Enforcing
-the constraint in the mixer instead spends the whole circuit on the finance and
-beats random by 4× at depth 1 — where the penalty version needs p=6 and 6× the
-two-qubit gates to merely match random.
-
-**2. Depth barely helps, and past p=1 it hurts under noise.** With the XY mixer
-the ideal-simulator quality is flat in p, while gate count grows linearly. Under
-any noise the extra depth is pure cost: at a 0.5% two-qubit error rate,
-P(optimal) is 0.26 at p=1 but 0.13 at p=4.
-
-**3. "Hard" constraints are only hard on an ideal device.** The XY mixer
-guarantees a valid K-asset portfolio — but only with noiseless gates. A
-depolarizing error kicks the state out of the fixed-cardinality subspace, and
-P(valid) falls from 1.00 to 0.71 at a 1% error rate and 0.37 at 5%. Thermal
-relaxation shows the same effect through coherence time: at T1=20 µs, p=4 keeps
-only 35% of shots valid.
-
-**4. Classical optimization wins outright at every size we can simulate.**
-Brute force solves 12 assets exactly in 1 ms; QAOA takes ~4 s to return a
-distribution whose single-shot success rate has decayed to 0.036. QAOA's rate
-does stay ~7× above random guessing across the whole 5→12 range, and it beats
-simulated annealing per sample (0.036 vs 0.016 at n=12, where SA's best-of-64
-reads found the optimum in only 67% of runs) — but "better than the classical
-heuristic per sample" is not the same as useful while exact enumeration is this
-cheap.
-
-The honest summary: on problems small enough to simulate, quantum optimization
-loses to brute force by orders of magnitude. The research value is in *which
-formulation choices matter* — and there the gap between the textbook encoding
-and a constraint-aware one is 8×, which is larger than anything depth buys.
-
-![depth](results/figures/qaoa_depth.png)
-![noise](results/figures/noise_analysis.png)
-![scaling](results/figures/scaling_analysis.png)
-
-## Avoiding look-ahead bias
-
-Macro data is the easiest way to build a backtest that could never have been
-traded. August CPI is stamped `2026-08-01` on FRED but is not published until
-mid-September. Every series therefore carries a `release_lag_days`, and
-`available_at` re-indexes observations by when they could first have been read;
-`as_of` forward-fills only from there. Rolling z-scores use trailing windows for
-the same reason. Tests assert the property directly rather than trusting it.
-
-Remaining gap: FRED serves *revised* values. GDP and payrolls are revised
-substantially after first release, so a fully honest backtest needs real-time
-vintages from ALFRED — which is the one piece here that requires an API key.
 
 ## Roadmap
 
-- [x] V0.1 Classical foundation (returns, risk, covariance, Markowitz, frontier)
-- [x] V0.2 Binary portfolio optimization (QUBO, safe penalty, exact + annealing)
-- [x] V0.3 QAOA in Qiskit, compared with the exact optimum
-- [x] V0.4 Quantum benchmarking (XY mixers, CVaR, INTERP, noise models, depth/scaling sweeps)
-- [x] V0.5 Macro data pipeline (FRED, release lags, feature engineering)
-- [ ] V0.6 Regime detection (HMM over macro features)
-- [ ] V0.7 ML expected-return forecasting (replace historical-mean μ)
-- [ ] V0.8 Macro-aware quantum portfolio
-- [ ] V0.9 Walk-forward backtesting with transaction costs
-- [ ] V1.0 Research version
+- [x] Classical portfolio foundation (returns, risk, Markowitz)
+- [x] Portfolio selection as a QUBO, exact and annealing solvers
+- [x] QAOA in Qiskit, verified against the exact optimum
+- [x] Quantum benchmarking: mixers, CVaR, noise, depth, scaling
+- [x] Macro data pipeline with publication lags
+- [x] Macro regime detection (HMM), validated against NBER recessions
+- [ ] ML expected-return forecasting
+- [ ] Walk-forward backtest with transaction costs vs. 60/40, equal weight, S&P 500
+- [ ] Error mitigation and real-hardware runs
 
-Known next steps on the quantum side: warm-started QAOA from the Markowitz
-relaxation, the linear-depth Bärtschi–Eidenbenz Dicke preparation (the exact
-state preparation used here is a simulator convenience), and error mitigation
-to test whether P(valid) can be recovered under realistic noise.
+## Author
+
+**Jared Krekeler** · [@Jkrek](https://github.com/Jkrek)
+
+*Research project for learning and experimentation. Nothing here is investment advice.*

@@ -1,0 +1,5 @@
+regime,months,recession_months,share_in_recession,recall
+Expansion,175,0,0.0,0.0
+Inflationary,134,20,0.14925373134328357,0.5555555555555556
+Slowdown,79,0,0.0,0.0
+Stress,48,16,0.3333333333333333,0.4444444444444444

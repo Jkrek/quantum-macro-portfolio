@@ -1,0 +1,74 @@
+
+==============================================================================
+HMM regimes: 436 months, 1990-06 → 2026-09
+==============================================================================
+Mean feature values per regime (original units):
+              yield_curve  inflation_yoy  unemployment_change_12m  industrial_production_yoy  credit_spread    vix
+Expansion            0.72           2.64                    -0.37                       2.24           1.85  14.49
+Slowdown             0.44           1.82                    -0.44                       3.10           2.29  21.61
+Inflationary         1.55           3.58                     0.01                       1.87           2.56  21.15
+Stress               1.50           1.91                     1.81                      -5.09           3.16  29.12
+
+Expected duration once entered (months):
+Expansion       35.7
+Slowdown        19.5
+Inflationary    21.5
+Stress          16.0
+
+Share of months in each regime:
+regime
+Expansion       0.401
+Slowdown        0.181
+Inflationary    0.307
+Stress          0.110
+
+==============================================================================
+Validation against NBER recessions (never used as a feature)
+==============================================================================
+              months  recession_months  share_in_recession  recall
+regime                                                            
+Expansion        175                 0               0.000   0.000
+Slowdown          79                 0               0.000   0.000
+Inflationary     134                20               0.149   0.556
+Stress            48                16               0.333   0.444
+
+36 NBER recession months in sample; base rate 8.3%
+
+==============================================================================
+Asset returns by regime (2006-03 →, regime known at start of month)
+==============================================================================
+regime  Expansion  Slowdown  Inflationary  Stress
+asset                                            
+SPY        +14.4%     +8.0%         +6.8%  +16.5%
+QQQ        +19.3%    +10.9%         +9.6%  +25.9%
+IWM         +9.7%     +6.7%         +8.7%  +15.7%
+TLT         +6.5%     +5.8%         +0.4%   +1.8%
+IEF         +4.6%     +4.8%         +1.9%   +2.3%
+GLD        +14.5%     +5.0%         +7.5%  +13.7%
+VNQ         +9.0%     +5.9%         +6.1%  +12.7%
+DBC         +1.4%     +0.7%        +10.4%   +3.9%
+
+Saved results/benchmarks/asset_performance_by_regime.csv
+
+==============================================================================
+Optimal 3-of-8 portfolio per regime (lambda=2; QAOA = XY complete + CVaR, p=1)
+==============================================================================
+      regime  months optimal_portfolio  exp_return  volatility   qaoa_pick  qaoa_agrees  qaoa_p_optimal  random_p_optimal
+ All history     245       SPY+QQQ+GLD       0.131       0.128 SPY+QQQ+GLD         True           0.251             0.018
+   Expansion     102       SPY+QQQ+GLD       0.161       0.093 SPY+QQQ+GLD         True           0.061             0.018
+Inflationary      70       QQQ+GLD+DBC       0.092       0.140 QQQ+GLD+DBC         True           0.077             0.018
+    Slowdown      33       SPY+QQQ+TLT       0.082       0.096 SPY+QQQ+TLT         True           0.241             0.018
+      Stress      40       SPY+QQQ+GLD       0.187       0.183 SPY+QQQ+GLD         True           0.190             0.018
+
+Saved results/benchmarks/portfolio_by_regime.csv
+
+==============================================================================
+Latest filtered regime probabilities (2026-09)
+==============================================================================
+Expansion       1.0
+Slowdown        0.0
+Inflationary    0.0
+Stress          0.0
+Regime-weighted optimal portfolio: SPY+QQQ+GLD  (model output for research, not investment advice)
+
+Saved figures results/figures/regime_timeline.png, regime_heatmap.png

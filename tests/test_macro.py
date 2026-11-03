@@ -111,3 +111,28 @@ def test_standardize_uses_only_past_observations():
     assert z["x"].iloc[:99].isna().all()
     # A steadily rising series is always above its own trailing mean.
     assert (z["x"].dropna() > 0).all()
+
+
+def test_change_over_is_calendar_correct_on_irregular_index():
+    """A 12-month change must mean 12 months even when rows are irregular."""
+    from qmp.features.features import change_over
+    rng = np.random.default_rng(0)
+    days = pd.date_range("2018-01-01", "2021-12-31", freq="D")
+    irregular = days[np.sort(rng.choice(len(days), size=900, replace=False))]
+    # A series that rises by exactly 1 per calendar day:
+    level = pd.Series((irregular - irregular[0]).days.astype(float), index=irregular)
+    yoy = change_over(level, 12).dropna()
+    # Exactly 365/366 when an observation exists 12 months back; otherwise the
+    # last value *before* that date is used, which can only add the gap length.
+    max_gap = int(pd.Series(irregular).diff().max().days)
+    assert yoy.min() >= 365
+    assert yoy.max() <= 366 + max_gap
+    assert (yoy.isin([365.0, 366.0])).mean() > 0.6
+
+
+def test_monthly_macro_features_sample_month_ends(macro):
+    from qmp.features.features import monthly_macro_features
+    monthly = monthly_macro_features(available_at(macro))
+    assert (monthly.index == monthly.index.to_period("M").to_timestamp("M")).all()
+    assert monthly["inflation_yoy"].dropna().iloc[-1] == pytest.approx(
+        (122 / 110 - 1) * 100, rel=0.02)  # synthetic CPI rises 1 point per month
