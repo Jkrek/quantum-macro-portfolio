@@ -74,6 +74,7 @@ def plot_timeline(spy: pd.Series, regimes: pd.Series, recession: pd.Series, path
 
     ax_price.plot(spy.index, spy.values, color=INK, lw=1.4)
     ax_price.set_yscale("log")
+    ax_price.set_yticks([25, 50, 100, 200, 400, 800])
     ax_price.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v:,.0f}"))
     ax_price.yaxis.set_minor_formatter(NullFormatter())
     ax_price.set_ylabel("SPY total-return price (log scale)", color=INK_2)

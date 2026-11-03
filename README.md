@@ -69,7 +69,7 @@ lifts success from 5% to 41%. Adding circuit depth never comes close.
 | Expansion (calm) | SPY · QQQ · GLD | equities lead |
 | Slowdown (late cycle) | SPY · QQQ · **TLT** | long Treasuries hedge a turn |
 | Inflationary | QQQ · GLD · **DBC** | gold and commodities hedge inflation |
-| Stress | SPY · QQQ · GLD | recovery rally (see caveats) |
+| Stress | SPY · QQQ · GLD | macro data confirms stress after markets bottom ([caveats](docs/RESEARCH.md#caveats)) |
 
 QAOA matched the classical optimum in **5 of 5** regime problems.
 
