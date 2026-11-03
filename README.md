@@ -15,30 +15,36 @@ optimization.**
 
 ## At a glance
 
-| | |
-|---|---|
-| **Goal** | Build a hybrid quantum-classical portfolio optimizer that adapts to the economic regime, and measure honestly where quantum optimization helps and where it doesn't. |
-| **Built** | Macro data pipeline (FRED) → regime detection (hidden Markov model) → regime-aware expected returns and risk → portfolio selection as a QUBO → solved by QAOA in Qiskit *and* by classical solvers, side by side. |
-| **Impact** | Redesigning the QAOA formulation raised the chance of finding the optimal portfolio from **5% to 41% (8×)**. The regime model, never shown recession dates, placed **all 36 NBER recession months** in its Inflationary or Stress regimes, and none in the calm ones. |
-| **Honest result** | Classical brute force still wins outright at every size a laptop can simulate (1 ms vs 4 s at 12 assets). The project measures *why*, instead of assuming a quantum advantage. |
+- **Goal:** build a hybrid quantum-classical portfolio optimizer that adapts to the
+  economic regime, and measure honestly where quantum optimization helps and
+  where it doesn't.
+- **Built:** macro data pipeline (FRED) → regime detection (hidden Markov model) →
+  regime-aware expected returns and risk → portfolio selection as a QUBO →
+  solved by QAOA in Qiskit *and* by classical solvers, side by side.
+- **Impact:** redesigning the QAOA formulation raised the chance of finding the
+  optimal portfolio from **5% to 41% (8×)**. The regime model, never shown
+  recession dates, placed **all 36 NBER recession months** in its Inflationary or
+  Stress regimes, and none in the calm ones.
+- **Honest result:** classical brute force still wins outright at every size a
+  laptop can simulate (1 ms vs 4 s at 12 assets). The project measures *why*,
+  instead of assuming a quantum advantage.
 
 ## How it works
 
 ```mermaid
-flowchart LR
-    A["FRED macro data<br/>11 series since 1985"] --> B["Features, as known<br/>on each date"]
-    B --> C["Hidden Markov Model<br/>4 economic regimes"]
-    D["ETF prices<br/>Yahoo Finance"] --> E["Regime-aware<br/>return and risk"]
-    C --> E
-    E --> F["QUBO<br/>choose K of N assets"]
-    F --> G["QAOA<br/>Qiskit"]
-    F --> H["Classical<br/>exact · annealing"]
-    G --> I{"Compare"}
-    H --> I
-    I --> J["Portfolio +<br/>benchmarks"]
-    J -.-> K["Walk-forward<br/>backtest (next)"]
+flowchart TD
+    A["FRED macro data · 11 series since 1985"] --> B["Hidden Markov Model → 4 economic regimes"]
+    P["ETF prices · Yahoo Finance"] --> C
+    B --> C["Regime-aware expected return and risk"]
+    C --> D["QUBO: choose K of N assets · one asset = one qubit"]
+    D --> E["QAOA · Qiskit"]
+    D --> F["Classical · brute force, simulated annealing"]
+    E --> G{"Compare quality, speed, noise"}
+    F --> G
+    G --> H["Portfolio + benchmark report"]
+    H -.-> I["Walk-forward backtest · next"]
     classDef next stroke-dasharray: 5 5
-    class K next
+    class I next
 ```
 
 Choosing *which* assets to hold is a combinatorial problem. Written as a QUBO
