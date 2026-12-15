@@ -42,7 +42,7 @@ flowchart TD
     E --> G{"Compare quality, speed, noise"}
     F --> G
     G --> H["Portfolio + benchmark report"]
-    H -.-> I["Walk-forward backtest · next"]
+    H -.-> I["Walk-forward evaluation"]
     classDef next stroke-dasharray: 5 5
     class I next
 ```
@@ -95,7 +95,7 @@ Full tables, methodology and caveats: **[docs/RESEARCH.md](docs/RESEARCH.md)**.
   real publication delay (August CPI is not known until mid-September). Regimes
   use the HMM *forward filter* rather than the library's default smoothing,
   which quietly uses future data. Tests assert both directly.
-- **Verified math.** 114 tests, including checks that the QUBO, Ising model,
+- **Verified math.** 114+ tests, including checks that the QUBO, Ising model,
   Hamiltonian and gate-level circuit all produce *identical* energies, and that
   the default penalty provably guarantees a valid optimum.
 - **Fair benchmarks.** Every quantum result is reported next to brute force,
@@ -142,8 +142,16 @@ src/qmp/
   evaluation/     performance and solution-quality metrics
 experiments/      one script per study; writes results/
 docs/RESEARCH.md  methodology, full results, caveats
-tests/            114 offline tests
+tests/            114+ offline tests
 ```
+
+## Walk-forward evaluation
+
+After installing the project, run `python -m qmp.evaluation.walk_forward` to generate a monthly ledger from the existing market and macro data loaders. This requires external data. Run `pytest tests/test_walk_forward.py` offline for synthetic checks.
+
+After 60 months of returns, each decision fits a new four-state HMM using only release-adjusted observations through the prior month. The exact solver selects three of eight ETFs. The ledger compares it with equal weights, SPY and 60% SPY / 40% IEF. Every strategy pays ten basis points per dollar bought or sold including initial purchases. Turnover uses the prior weights after price drift. There is no terminal liquidation.
+
+This tests the allocation objective with a classical solver. Historical input revisions and the fixed universe can still bias returns. No live trading or quantum advantage is implied.
 
 ## Roadmap
 
@@ -154,7 +162,8 @@ tests/            114 offline tests
 - [x] Macro data pipeline with publication lags
 - [x] Macro regime detection (HMM), validated against NBER recessions
 - [ ] ML expected-return forecasting
-- [ ] Walk-forward backtest with transaction costs vs. 60/40, equal weight, S&P 500
+- [x] Walk-forward evaluator for the exact QUBO with costs vs. 60/40, equal weight and SPY
+- [ ] Validate historical results with point-in-time vintages and compare monthly QAOA solutions
 - [ ] Error mitigation and real-hardware runs
 
 ## Author
