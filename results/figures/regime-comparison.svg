@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 290" font-family="Arial,sans-serif" fill="#eef4fc">
+<rect width="840" height="290" fill="#0d1626" rx="12"/>
+<g font-size="15" fill="#9cb4ce"><text x="26" y="38">REGIME</text><text x="225" y="38">EXACT AND QAOA PICK</text><text x="510" y="38">OPTIMAL SAMPLE RATE</text></g>
+<g transform="translate(26 82)" font-size="19">
+<text>Expansion</text><text x="199" font-family="monospace">SPY · QQQ · GLD</text>
+<rect x="484" y="-14" width="220" height="15" rx="3" fill="#23334b"/>
+<rect x="484" y="-14" width="53.98065799072124" height="15" rx="3" fill="#55dbc6"><animate attributeName="width" from="0" to="53.98065799072124" dur="1.2s" begin="0s" fill="freeze"/></rect>
+<text x="720">6.1%</text></g>
+<g transform="translate(26 130)" font-size="19">
+<text>Inflationary</text><text x="199" font-family="monospace">QQQ · GLD · DBC</text>
+<rect x="484" y="-14" width="220" height="15" rx="3" fill="#23334b"/>
+<rect x="484" y="-14" width="67.88601834812495" height="15" rx="3" fill="#55dbc6"><animate attributeName="width" from="0" to="67.88601834812495" dur="1.2s" begin="0.15s" fill="freeze"/></rect>
+<text x="720">7.7%</text></g>
+<g transform="translate(26 178)" font-size="19">
+<text>Slowdown</text><text x="199" font-family="monospace">SPY · QQQ · TLT</text>
+<rect x="484" y="-14" width="220" height="15" rx="3" fill="#23334b"/>
+<rect x="484" y="-14" width="212.20928331630788" height="15" rx="3" fill="#55dbc6"><animate attributeName="width" from="0" to="212.20928331630788" dur="1.2s" begin="0.3s" fill="freeze"/></rect>
+<text x="720">24.1%</text></g>
+<g transform="translate(26 226)" font-size="19">
+<text>Stress</text><text x="199" font-family="monospace">SPY · QQQ · GLD</text>
+<rect x="484" y="-14" width="220" height="15" rx="3" fill="#23334b"/>
+<rect x="484" y="-14" width="167.37371659127703" height="15" rx="3" fill="#55dbc6"><animate attributeName="width" from="0" to="167.37371659127703" dur="1.2s" begin="0.44999999999999996s" fill="freeze"/></rect>
+<text x="720">19.0%</text></g>
+<text x="26" y="268" font-size="15" fill="#9cb4ce">Simulated QAOA  /  Bar scale 0–25%  /  Uniform random baseline 1.79%</text></svg>

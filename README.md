@@ -83,6 +83,12 @@ thousands of times faster at every size that can be simulated.
 
 Full tables, methodology and caveats: **[docs/RESEARCH.md](docs/RESEARCH.md)**.
 
+### Replay the regime comparison
+
+![QAOA picks and single-sample success rates by regime](results/figures/regime-comparison.svg)
+
+[Open the five-row benchmark](results/benchmarks/portfolio_by_regime.csv). Compare `optimal_portfolio` with `qaoa_pick`, then inspect `qaoa_p_optimal`. For example, in Expansion the solver selects the same three assets as exhaustive search, yet only 6.1% of individual samples hit that optimum. The frequency measures solver behavior, not investment returns.
+
 ## Engineering highlights
 
 - **No look-ahead bias, by construction.** Each macro series is shifted by its
