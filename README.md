@@ -95,7 +95,7 @@ Full tables, methodology and caveats: **[docs/RESEARCH.md](docs/RESEARCH.md)**.
   real publication delay (August CPI is not known until mid-September). Regimes
   use the HMM *forward filter* rather than the library's default smoothing,
   which quietly uses future data. Tests assert both directly.
-- **Verified math.** 114+ tests, including checks that the QUBO, Ising model,
+- **Verified math.** 118 tests, including checks that the QUBO, Ising model,
   Hamiltonian and gate-level circuit all produce *identical* energies, and that
   the default penalty provably guarantees a valid optimum.
 - **Fair benchmarks.** Every quantum result is reported next to brute force,
@@ -142,7 +142,7 @@ src/qmp/
   evaluation/     performance and solution-quality metrics
 experiments/      one script per study; writes results/
 docs/RESEARCH.md  methodology, full results, caveats
-tests/            114+ offline tests
+tests/            118 offline tests
 ```
 
 ## Walk-forward evaluation
